@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>XYZ Mail — Your inbox, reimagined</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:#263750;--text:#edf4ff;--muted:#9aabc2;--blue:#5b9cff;--blue2:#347be5;--danger:#ff7272;--green:#57d6a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.top{height:68px;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid var(--line);background:#0e192a;position:sticky;top:0;z-index:4}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#73b4ff,#386fe2);display:grid;place-items:center;color:white;font-weight:900;font-size:19px;box-shadow:0 6px 20px #347be544}
+.brand{font-size:19px;font-weight:800;letter-spacing:-.5px}.brand small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.3px}
+.search{margin-left:auto;width:min(440px,44vw);position:relative}.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px 11px 38px;color:var(--text);outline:none}.search:before{content:"⌕";position:absolute;left:14px;top:5px;font-size:24px;color:var(--muted)}
+.avatar{width:36px;height:36px;border-radius:50%;background:#254c7c;display:grid;place-items:center;font-weight:700}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 68px)}
+.side{padding:22px 14px;border-right:1px solid var(--line);background:#0e192a}
+.compose{width:100%;border:0;border-radius:12px;background:var(--blue);color:#061426;font-weight:800;padding:13px;margin-bottom:22px;box-shadow:0 8px 20px #347be533}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 13px;margin:3px 0;border-radius:10px;color:var(--muted);cursor:pointer}.nav.active,.nav:hover{background:#1a2b43;color:var(--text)}.nav b{margin-left:auto;font-size:12px;color:#c6d9f5}
+.sidefoot{position:absolute;bottom:18px;color:var(--muted);font-size:12px;padding:0 12px}
+main{padding:28px clamp(16px,4vw,48px);max-width:1250px;width:100%;margin:0 auto}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.heading h1{font-size:27px;margin:0;letter-spacing:-.8px}.muted{color:var(--muted)}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.tool{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:8px 11px}
+.notice{border:1px solid #66502b;background:#2a2419;color:#f2d9a5;padding:14px 16px;border-radius:12px;margin:0 0 18px}.notice strong{display:block;margin-bottom:3px}
+.mailbox{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.mailrow{display:grid;grid-template-columns:24px 180px minmax(0,1fr) 90px;gap:12px;align-items:center;padding:15px 17px;border-bottom:1px solid #223149;color:var(--muted)}
+.mailrow:last-child{border:0}.empty{padding:58px 20px;text-align:center}.empty .big{font-size:42px;margin-bottom:10px}.empty h2{margin:0 0 7px;color:var(--text)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.modalback{position:fixed;inset:0;background:#020711bb;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modalback.show{display:flex}
+.modal{width:min(620px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 24px 80px #0009}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal h2{margin:0}.x{border:0;background:transparent;color:var(--muted);font-size:25px}
+.field{display:grid;gap:6px;margin:12px 0}.field label{color:var(--muted);font-size:13px}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:#0b1525;color:var(--text);padding:11px}.field textarea{min-height:160px;resize:vertical}
+.primary{background:var(--blue);color:#071426;border:0;border-radius:9px;padding:11px 16px;font-weight:800}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 14px}
+.modalactions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}.status.error{color:var(--danger)}.status.ok{color:var(--green)}
+.mobilemenu{display:none}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{display:flex;gap:5px;overflow:auto;padding:9px;border-right:0;border-bottom:1px solid var(--line)}.compose{width:auto;white-space:nowrap;margin:0;padding:9px 13px}.nav{white-space:nowrap;padding:9px 11px}.sidefoot{display:none}.search{width:auto;flex:1}.top{padding:0 12px;gap:9px}.brand{font-size:16px}.brand small{display:none}.mailrow{grid-template-columns:20px minmax(85px,1fr) 70px;gap:7px;padding:13px}.mailrow .preview{display:none}main{padding:22px 13px}.heading h1{font-size:23px}}
+@media(max-width:390px){.search{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">X</div><div class="brand">XYZ Mail<small>YOUR EMAIL. YOUR IDENTITY.</small></div>
+  <div class="search"><input id="search" type="search" placeholder="Search mail" aria-label="Search mail"></div>
+  <div class="avatar" title="Account">?</div>
+</header>
+<div class="layout">
+  <aside class="side">
+    <button class="compose" id="compose">＋ Compose</button>
+    <div class="nav active" data-folder="inbox">▣ Inbox <b id="inboxCount">—</b></div>
+    <div class="nav" data-folder="starred">☆ Starred</div>
+    <div class="nav" data-folder="sent">↗ Sent</div>
+    <div class="nav" data-folder="drafts">▤ Drafts</div>
+    <div class="nav" data-folder="spam">⚑ Spam</div>
+    <div class="nav" data-folder="trash">⌫ Trash</div>
+    <div class="sidefoot">XYZ Mail · GitHub Pages edition</div>
+  </aside>
+  <main>
+    <div class="heading"><div><h1 id="folderTitle">Inbox</h1><div class="muted" id="subtitle">Your messages will appear here.</div></div><button class="secondary" id="refresh">↻ Refresh</button></div>
+    <div class="notice"><strong>Mail server not connected yet</strong>This GitHub Pages site is the web interface. GitHub Pages cannot run an email server or deliver mail by itself. Connect a mail API/backend to enable real inbox and sending.</div>
+    <div class="toolbar"><button class="tool" id="selectAll" title="Select all">□</button><button class="tool" id="markRead" disabled>Mark read</button><button class="tool" id="delete" disabled>Delete</button></div>
+    <section class="mailbox" aria-live="polite">
+      <div class="empty"><div class="big">✉</div><h2 id="emptyTitle">Your inbox is ready</h2><p class="muted" id="emptyText">Connect your XYZ Mail server to load real messages. No sample emails are shown.</p><button class="secondary" id="setup">Configure mail connection</button></div>
+    </section>
+    <p class="muted" style="font-size:12px;margin-top:15px">Address format: <strong>name@xyzmail.com</strong> · Secure sign-in and mail delivery require a configured backend.</p>
+  </main>
+</div>
+
+<div class="modalback" id="composeModal" role="dialog" aria-modal="true" aria-labelledby="composeTitle">
+ <div class="modal"><div class="modalhead"><h2 id="composeTitle">New message</h2><button class="x" data-close="composeModal" aria-label="Close">×</button></div>
+  <form id="composeForm">
+   <div class="field"><label for="to">To</label><input id="to" type="email" required placeholder="recipient@example.com"></div>
+   <div class="field"><label for="subject">Subject</label><input id="subject" required placeholder="Subject"></div>
+   <div class="field"><label for="body">Message</label><textarea id="body" required placeholder="Write your message..."></textarea></div>
+   <div class="status" id="composeStatus">Sending is unavailable until a mail API is connected.</div>
+   <div class="modalactions"><button type="button" class="secondary" data-close="composeModal">Close</button><button class="primary" type="submit">Send message</button></div>
+  </form>
+ </div>
+</div>
+<div class="modalback" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+ <div class="modal"><div class="modalhead"><h2 id="settingsTitle">Connect XYZ Mail</h2><button class="x" data-close="settingsModal" aria-label="Close">×</button></div>
+  <p class="muted">Enter the HTTPS base URL of your XYZ Mail backend. The backend must implement the API contract documented in the GitHub README. Do not put mail passwords, SMTP credentials, or private API secrets in this public website.</p>
+  <div class="field"><label for="apiUrl">Mail API base URL</label><input id="apiUrl" type="url" placeholder="https://api.xyzmail.com"></div>
+  <div class="field"><label for="emailAddress">Your XYZ Mail address</label><input id="emailAddress" type="email" placeholder="you@xyzmail.com"></div>
+  <div class="status" id="settingsStatus"></div>
+  <div class="modalactions"><button class="secondary" data-close="settingsModal">Cancel</button><button class="primary" id="saveSettings">Save connection</button></div>
+ </div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const open = id => $(id).classList.add('show');
+  const close = id => $(id).classList.remove('show');
+  let folder = 'inbox';
+  let apiBase = '';
+  let token = '';
+  try {
+    apiBase = localStorage.getItem('xyzmail_api') || '';
+    $('emailAddress').value = localStorage.getItem('xyzmail_email') || '';
+    $('apiUrl').value = apiBase;
+  } catch (_) {}
+  const folderNames = {inbox:'Inbox',starred:'Starred',sent:'Sent',drafts:'Drafts',spam:'Spam',trash:'Trash'};
+  document.querySelectorAll('.nav').forEach(el => el.addEventListener('click', () => {
+    document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));
+    el.classList.add('active'); folder = el.dataset.folder;
+    $('folderTitle').textContent = folderNames[folder];
+    $('emptyTitle').textContent = folderNames[folder] + ' is empty';
+    $('emptyText').textContent = 'Connect your XYZ Mail server to load real messages. No sample emails are shown.';
+  }));
+  $('compose').addEventListener('click', () => open('composeModal'));
+  $('setup').addEventListener('click', () => open('settingsModal'));
+  $('refresh').addEventListener('click', loadInbox);
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => close(b.dataset.close)));
+  document.querySelectorAll('.modalback').forEach(m => m.addEventListener('click', e => { if(e.target === m) m.classList.remove('show'); }));
+  $('saveSettings').addEventListener('click', () => {
+    const url = $('apiUrl').value.trim().replace(/\/+$/,'');
+    const email = $('emailAddress').value.trim();
+    if (!/^https:\/\//i.test(url)) { $('settingsStatus').textContent = 'Use an HTTPS API URL.'; $('settingsStatus').className='status error'; return; }
+    if (!/^[^@\s]+@xyzmail\.com$/i.test(email)) { $('settingsStatus').textContent = 'Enter an address ending in @xyzmail.com.'; $('settingsStatus').className='status error'; return; }
+    apiBase = url;
+    try { localStorage.setItem('xyzmail_api',url); localStorage.setItem('xyzmail_email',email); } catch (_) {}
+    $('settingsStatus').textContent = 'Connection settings saved. Sign-in and API integration still need to be implemented on your backend.';
+    $('settingsStatus').className='status ok';
+  });
+  $('composeForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const s = $('composeStatus');
+    if (!apiBase || !token) {
+      s.textContent = 'Not sent: no authenticated mail server is connected. Your message has not left this device.';
+      s.className = 'status error';
+      return;
+    }
+    s.textContent = 'This deployment needs the authenticated send endpoint enabled by the backend.';
+    s.className = 'status error';
+  });
+  async function loadInbox() {
+    if (!apiBase || !token) {
+      $('subtitle').textContent = 'Mail server disconnected';
+      $('emptyText').textContent = 'No server connection or authenticated session. Configure the mail backend to load real mail.';
+      return;
+    }
+    $('subtitle').textContent = 'Loading…';
+    try {
+      const r = await fetch(apiBase + '/api/mail/' + encodeURIComponent(folder), {
+        headers: {'Authorization':'Bearer '+token}
+      });
+      if (!r.ok) throw new Error('Server returned HTTP ' + r.status);
+      $('subtitle').textContent = 'Connected';
+    } catch (err) {
+      $('subtitle').textContent = 'Could not connect: ' + err.message;
+    }
+  }
+  $('search').addEventListener('keydown', e => {
+    if(e.key === 'Enter') { $('subtitle').textContent = apiBase ? 'Search requires the backend search endpoint.' : 'Connect the mail server before searching.'; }
+  });
+  $('selectAll').addEventListener('click', () => {});
+  loadInbox();
+})();
+</script>
+</body>
+</html>
